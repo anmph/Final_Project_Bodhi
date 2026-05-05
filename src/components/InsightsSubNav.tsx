@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { href: "/insights/bodhi", label: "From Bodhi" },
-  { href: "/insights/reddit", label: "From Reddit" },
+  { href: "/insights/reddit", label: "Social Community" },
+  { href: "/insights/bodhi", label: "Bodhi Community" },
 ] as const;
 
 export default function InsightsSubNav() {
@@ -14,7 +14,7 @@ export default function InsightsSubNav() {
   return (
     <nav
       className="flex flex-wrap gap-2 mb-6"
-      aria-label="Insights sections"
+      aria-label="Community sections"
     >
       {TABS.map((tab) => {
         const isActive = pathname === tab.href;

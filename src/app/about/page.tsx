@@ -40,7 +40,7 @@ export default function AboutPage() {
           The design choices in{" "}
           <span style={{ color: "#E8D5A8", fontWeight: 600 }}>How This Shaped Bodhi</span> (scripture-aware answers,
           optional web search for real-world recommendations, learning-path style guidance, and a compassionate tone)
-          follow directly from that research — so the app and the insights stay connected.
+          follow directly from that research — so the app and the community view stay connected.
         </p>
       </section>
 
@@ -58,7 +58,7 @@ export default function AboutPage() {
             style={{ backgroundColor: "#242424", border: "1px solid #323232" }}
           >
             <h3 className="font-display text-[1.15rem] mb-2" style={{ color: "#E8D5A8" }}>
-              Personalized AI chat
+              Converse with Bodhi
             </h3>
             <p className="text-[0.86rem] leading-[1.75] flex-1 mb-4" style={{ color: "#C9C3B9" }}>
               Converse with Bodhi using teachings across traditions, optional scripture retrieval, and modes inspired
@@ -73,7 +73,7 @@ export default function AboutPage() {
                 color: "#E8D5A8",
               }}
             >
-              Open Chat
+              Open Converse
             </Link>
           </article>
 
@@ -120,12 +120,12 @@ export default function AboutPage() {
             style={{ backgroundColor: "#242424", border: "1px solid #323232" }}
           >
             <h3 className="font-display text-[1.15rem] mb-2" style={{ color: "#E8D5A8" }}>
-              Tracker &amp; insights
+              Tracker &amp; community
             </h3>
             <p className="text-[0.86rem] leading-[1.75] flex-1 mb-4" style={{ color: "#C9C3B9" }}>
               <strong style={{ color: "#F0EDE6" }}>My Practice</strong> shows streaks, reading and prayer history,
-              and a snapshot of your journey. <strong style={{ color: "#F0EDE6" }}>Insights</strong> adds community
-              signals from Bodhi&apos;s own chats plus the Reddit research — so you can see both the wider sangha and
+              and a snapshot of your journey. <strong style={{ color: "#F0EDE6" }}>Community</strong> adds
+              signals from Bodhi&apos;s own conversations plus the Reddit research — so you can see both the wider sangha and
               your own patterns.
             </p>
             <div className="flex flex-col gap-2">
@@ -149,7 +149,7 @@ export default function AboutPage() {
                   color: "#E8D5A8",
                 }}
               >
-                Insights
+                Community
               </Link>
             </div>
           </article>
@@ -163,7 +163,7 @@ export default function AboutPage() {
         </Link>{" "}
         or jump into{" "}
         <Link href="/chat" className="underline" style={{ color: "#C8A96E" }}>
-          chat
+          Converse
         </Link>
         .
       </p>

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function InsightsPage() {
-  redirect("/insights/bodhi");
+  redirect("/insights/reddit");
 }

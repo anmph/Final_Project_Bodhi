@@ -11,13 +11,13 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/chat", label: "Chat" },
-  { href: "/scriptures", label: "Scriptures" },
+  { href: "/chat", label: "Converse" },
+  { href: "/scriptures", label: "Read" },
   { href: "/meditate", label: "Meditate" },
-  { href: "/prayers", label: "Prayers" },
-  { href: "/identify", label: "Identify" },
-  { href: "/insights", label: "Insights" },
-  { href: "/dashboard", label: "Practice" },
+  { href: "/prayers", label: "Chant" },
+  { href: "/identify", label: "See" },
+  { href: "/insights", label: "Community" },
+  { href: "/dashboard", label: "Reflect" },
 ];
 
 interface NavBarProps {

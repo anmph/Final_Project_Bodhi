@@ -18,7 +18,10 @@ const QUOTES = [
     text: "Holding onto anger is like drinking poison and expecting the other person to die.",
     source: "Attributed to the Buddha",
   },
-  { text: "You yourself must strive. The Buddhas only point the way.", source: "Dhammapada 276" },
+  {
+    text: "The field of enlightenment is the everyday mind.",
+    source: "Vimalakirti Sutra",
+  },
   { text: "There is no path to happiness: happiness is the path.", source: "Attributed to the Buddha" },
 ];
 
@@ -31,27 +34,27 @@ const PATHS: { href: string; title: string; description: string }[] = [
   {
     href: "/scriptures",
     title: "Read",
-    description: "Explore sacred Buddhist scriptures across all traditions, from Pali to Zen.",
+    description: "Return to the words of the path, across traditions and time.",
   },
   {
     href: "/meditate",
     title: "Meditate",
-    description: "Practice mindfulness with a calm, distraction-free guided timer.",
+    description: "Rest in stillness, with gentle guidance and no distractions.",
   },
   {
     href: "/prayers",
-    title: "Pray",
-    description: "Daily prayers, chants, and dedications to anchor your practice.",
+    title: "Chant",
+    description: "Anchor the mind through prayer, recitation, and devotion.",
   },
   {
     href: "/identify",
-    title: "Identify",
-    description: "Discover Buddhist art, figures, and iconography from around the world.",
+    title: "See",
+    description: "Encounter forms, symbols, and figures that carry the Dharma.",
   },
   {
     href: "/dashboard",
     title: "Reflect",
-    description: "Track your journey, your streak, and the teachings that have shaped you.",
+    description: "Notice your path—what you return to, and what begins to change.",
   },
 ];
 
@@ -79,7 +82,7 @@ export default function LandingPage() {
             Bodhi
           </h1>
           <p className="font-display italic text-[1.25rem] text-text-secondary tracking-[0.01em] max-w-[640px] mx-auto">
-            An AI companion that makes Buddhist practice feel simple, personal, and impossible to forget.
+            A quiet companion for your Buddhist practice—helping you sit, reflect, and return, every day.
           </p>
           <div className="w-[60px] h-[2px] bg-gold rounded-[1px] mx-auto mt-6" />
         </header>
@@ -101,7 +104,7 @@ export default function LandingPage() {
           aria-label="Practice paths"
         >
           <h2 className="font-display text-[1.8rem] font-semibold text-gold-light mb-7 text-center sm:text-left">
-            Choose your path
+            Walk your path
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

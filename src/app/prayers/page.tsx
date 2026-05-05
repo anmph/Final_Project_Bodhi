@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import NavBar from "@/components/NavBar";
 import AuthGate from "@/components/auth/AuthGate";
 
@@ -83,12 +84,17 @@ export default function PrayersPage() {
 }
 
 function PrayersPageInner() {
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [completionStates, setCompletionStates] = useState<
     Record<string, CompletionState>
   >({});
   const [completionErrors, setCompletionErrors] = useState<Record<string, string>>(
     {}
   );
+
+  function toggleExpanded(id: string) {
+    setExpandedId((cur) => (cur === id ? null : id));
+  }
 
   async function markCompleted(prayer: PrayerCard) {
     setCompletionStates((prev) => ({ ...prev, [prayer.id]: "saving" }));
@@ -148,78 +154,84 @@ function PrayersPageInner() {
         </p>
       </header>
 
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse">
-          <thead>
-            <tr>
-              <th
-                scope="col"
-                style={{ width: "38%" }}
-                className="font-body text-[0.72rem] sm:text-[0.78rem] font-bold tracking-[0.1em] uppercase text-text-muted text-left px-3 sm:px-4 py-3 border-b-2 border-dark-border"
+      <div className="flex flex-col gap-4">
+        {PRAYERS.map((prayer) => {
+          const state = completionStates[prayer.id] ?? "idle";
+          const isCompleted = state === "saved";
+          const isOpen = expandedId === prayer.id;
+          const panelId = `prayer-panel-${prayer.id}`;
+          const headerId = `prayer-header-${prayer.id}`;
+
+          return (
+            <article
+              key={prayer.id}
+              className="rounded-[14px] border border-dark-border bg-dark-surface overflow-hidden transition-colors"
+            >
+              <button
+                type="button"
+                id={headerId}
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                onClick={() => toggleExpanded(prayer.id)}
+                className="w-full flex items-start gap-4 p-4 sm:p-5 text-left hover:bg-dark-card/60 transition-colors"
               >
-                Prayer
-              </th>
-              <th
-                scope="col"
-                style={{ width: "42%" }}
-                className="font-body text-[0.72rem] sm:text-[0.78rem] font-bold tracking-[0.1em] uppercase text-text-muted text-left px-3 sm:px-4 py-3 border-b-2 border-dark-border"
-              >
-                Verses
-              </th>
-              <th
-                scope="col"
-                style={{ width: "20%" }}
-                className="font-body text-[0.72rem] sm:text-[0.78rem] font-bold tracking-[0.1em] uppercase text-text-muted text-left px-3 sm:px-4 py-3 border-b-2 border-dark-border"
-              >
-                Practice
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {PRAYERS.map((prayer) => {
-              const state = completionStates[prayer.id] ?? "idle";
-              const isCompleted = state === "saved";
-              return (
-                <tr
-                  key={prayer.id}
-                  className="group transition-colors duration-200 hover:bg-dark-surface"
+                <div className="relative shrink-0 w-[min(42vw,160px)] sm:w-[180px] aspect-[10/7] rounded-lg overflow-hidden border border-dark-border bg-dark-card">
+                  <Image
+                    src={prayer.image}
+                    alt=""
+                    fill
+                    sizes="(max-width: 640px) 42vw, 180px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="min-w-0 flex-1 flex flex-col gap-1 pr-2">
+                  <span className="font-display text-[1.1rem] sm:text-[1.2rem] font-semibold text-text-primary leading-tight">
+                    {prayer.title}
+                  </span>
+                  <span className="font-body text-[0.68rem] sm:text-[0.7rem] uppercase tracking-[0.08em] text-text-muted">
+                    {prayer.tradition}
+                  </span>
+                </div>
+                <ChevronDown
+                  className={`shrink-0 w-5 h-5 mt-1 text-gold transition-transform duration-200 ${
+                    isOpen ? "rotate-180" : ""
+                  }`}
+                  aria-hidden
+                />
+              </button>
+
+              {isOpen && (
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={headerId}
+                  className="border-t border-dark-border animate-fade-in"
                 >
-                  <td className="align-top px-3 sm:px-4 py-5 sm:py-6 border-b border-dark-border">
-                    <div className="relative w-full max-w-[300px] aspect-[10/7] mb-3 rounded-lg overflow-hidden border border-dark-border bg-dark-surface">
-                      <Image
-                        src={prayer.image}
-                        alt={prayer.title}
-                        fill
-                        sizes="(max-width: 640px) 60vw, 300px"
-                        className="object-cover"
-                      />
-                    </div>
-                    <span className="font-display text-[1.15rem] sm:text-[1.25rem] font-semibold text-text-primary block leading-tight mb-2">
-                      {prayer.title}
-                    </span>
-                    <span className="font-body text-[0.7rem] uppercase tracking-[0.08em] text-text-muted">
-                      {prayer.tradition}
-                    </span>
-                  </td>
-                  <td className="align-top px-3 sm:px-4 py-5 sm:py-6 border-b border-dark-border">
-                    <p className="font-body text-[0.88rem] sm:text-[0.92rem] leading-[1.7] text-text-secondary whitespace-pre-line">
+                  <div className="px-4 sm:px-5 pt-4 pb-2">
+                    <h3 className="font-body text-[0.72rem] font-bold tracking-[0.1em] uppercase text-text-muted mb-3">
+                      Verses
+                    </h3>
+                    <p className="font-body text-[0.88rem] sm:text-[0.92rem] leading-[1.75] text-text-secondary whitespace-pre-line">
                       {prayer.text}
                     </p>
-                  </td>
-                  <td className="align-top px-3 sm:px-4 py-5 sm:py-6 border-b border-dark-border">
+                  </div>
+
+                  <div className="px-4 sm:px-5 pb-5 pt-4 mt-2 border-t border-dark-border">
                     <button
                       type="button"
                       disabled={state === "saving" || isCompleted}
-                      onClick={() => markCompleted(prayer)}
-                      className="w-full px-3 py-2 rounded-md text-[0.75rem] sm:text-[0.78rem] font-semibold tracking-[0.05em] uppercase transition-colors text-left sm:text-center"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void markCompleted(prayer);
+                      }}
+                      className="w-full max-w-md mx-auto block px-4 py-3 rounded-[10px] text-[0.78rem] sm:text-[0.82rem] font-semibold tracking-[0.05em] uppercase transition-colors"
                       style={{
                         backgroundColor: isCompleted
                           ? "rgba(200, 169, 110, 0.12)"
                           : "transparent",
                         color: "#C8A96E",
                         border: "1px solid #C8A96E",
-                        opacity:
-                          state === "saving" || isCompleted ? 0.75 : 1,
+                        opacity: state === "saving" || isCompleted ? 0.85 : 1,
                         cursor:
                           state === "saving" || isCompleted ? "default" : "pointer",
                       }}
@@ -231,25 +243,25 @@ function PrayersPageInner() {
                           : "Mark complete"}
                     </button>
                     {isCompleted && (
-                      <p className="font-display italic text-[0.78rem] mt-2 leading-snug text-text-secondary">
+                      <p className="font-display italic text-[0.78rem] mt-3 text-center leading-snug text-text-secondary">
                         Recorded. Thank you for your practice today.
                       </p>
                     )}
                     {state === "error" && (
                       <p
-                        className="text-[0.74rem] mt-2 leading-snug"
+                        className="text-[0.74rem] mt-3 text-center leading-snug"
                         style={{ color: "#E8A0A0" }}
                       >
                         {completionErrors[prayer.id] ??
                           "Couldn't save — please try again."}
                       </p>
                     )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                  </div>
+                </div>
+              )}
+            </article>
+          );
+        })}
       </div>
     </div>
   );

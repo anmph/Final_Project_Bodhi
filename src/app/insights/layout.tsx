@@ -11,7 +11,7 @@ export default function InsightsLayout({
       <NavBar />
       <header className="mb-2">
         <h1 className="font-display text-[2rem] mb-3" style={{ color: "#C8A96E" }}>
-          Insights
+          Community
         </h1>
         <InsightsSubNav />
       </header>

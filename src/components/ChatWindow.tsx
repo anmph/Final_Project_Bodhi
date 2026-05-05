@@ -14,7 +14,7 @@ interface Message {
 const GREETING: Message = {
   role: "assistant",
   content:
-    "Welcome. I\u2019m Bodhi, your companion on the path. Ask me anything about Buddhist teachings, meditation, or finding peace in daily life. \uD83E\uDEB7",
+    "Welcome. I\u2019m Bodhi, your companion on the path. Ask me anything about Buddhist teachings, meditation, or finding peace in daily life.",
 };
 
 export default function ChatWindow() {

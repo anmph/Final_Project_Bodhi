@@ -160,7 +160,7 @@ export default function RedditInsightsSections() {
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
           <h2 className="font-display text-[2rem]" style={{ color: "#C8A96E" }}>
-            Insights from the Sangha
+            Community & the sangha
           </h2>
 
           {/* Live badge + refresh */}

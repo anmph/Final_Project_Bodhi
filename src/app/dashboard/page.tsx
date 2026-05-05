@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useSession } from "next-auth/react";
 import NavBar from "@/components/NavBar";
 import AuthGate from "@/components/auth/AuthGate";
@@ -48,6 +49,18 @@ interface MeditationSummary {
   title: string;
   count: number;
   lastSession: string;
+}
+
+interface TravelTempleEntry {
+  id: string;
+  name: string;
+  url: string;
+  savedAt: string;
+  locationHint: string;
+}
+
+interface TravelTemplesResponse {
+  entries: TravelTempleEntry[];
 }
 
 interface StatsResponse {
@@ -147,6 +160,7 @@ function DashboardPageInner() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [encouragementIdx, setEncouragementIdx] = useState(0);
+  const [travelLog, setTravelLog] = useState<TravelTempleEntry[] | null>(null);
 
   useEffect(() => {
     if (authStatus !== "authenticated") return;
@@ -158,11 +172,12 @@ function DashboardPageInner() {
     (async () => {
       setLoadError(null);
       try {
-        const [streakRes, readingsRes, statsRes, journeySummaryRes] = await Promise.all([
+        const [streakRes, readingsRes, statsRes, journeySummaryRes, travelRes] = await Promise.all([
           fetch("/api/dashboard/streak", { cache: "no-store", credentials: "same-origin" }),
           fetch("/api/dashboard/readings", { cache: "no-store", credentials: "same-origin" }),
           fetch("/api/dashboard/stats", { cache: "no-store", credentials: "same-origin" }),
           fetch("/api/dashboard/journey-summary", { cache: "no-store", credentials: "same-origin" }),
+          fetch("/api/travel-temples", { cache: "no-store", credentials: "same-origin" }),
         ]);
 
         if (cancelled) return;
@@ -177,6 +192,14 @@ function DashboardPageInner() {
               ? journeyPayload.summary
               : null
           );
+        }
+        if (travelRes.ok) {
+          const travelPayload = (await travelRes.json()) as TravelTemplesResponse;
+          setTravelLog(
+            Array.isArray(travelPayload.entries) ? travelPayload.entries : []
+          );
+        } else {
+          setTravelLog([]);
         }
 
         if (!streakRes.ok && !readingsRes.ok && !statsRes.ok) {
@@ -194,7 +217,10 @@ function DashboardPageInner() {
           setLoadError(msg);
         }
       } catch {
-        if (!cancelled) setLoadError("Couldn't reach the server. Please check your connection.");
+        if (!cancelled) {
+          setLoadError("Couldn't reach the server. Please check your connection.");
+          setTravelLog([]);
+        }
       } finally {
         if (!cancelled) {
           setIsLoading(false);
@@ -212,6 +238,21 @@ function DashboardPageInner() {
     }, 7000);
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (isLoading || travelLog === null) return;
+    const run = () => {
+      const hash = typeof window !== "undefined" ? window.location.hash : "";
+      if (hash.length <= 1) return;
+      if (!hash.startsWith("#travel-temple-")) return;
+      requestAnimationFrame(() => {
+        const el = document.querySelector(hash);
+        el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    };
+    const t = window.setTimeout(run, 100);
+    return () => clearTimeout(t);
+  }, [isLoading, travelLog]);
 
   const streakDaysFromLogs = streak?.streakDays ?? 0;
   const bestStreak = streak?.bestStreak ?? 0;
@@ -384,7 +425,7 @@ function DashboardPageInner() {
             Welcome, friend. Your journey starts today.
           </p>
           <p style={{ color: "#A8A49C", fontSize: "0.88rem", lineHeight: 1.6 }}>
-            Chat with Bodhi, read a scripture, or complete a prayer.
+            Converse with Bodhi, read a scripture, or complete a prayer.
           </p>
         </div>
       )}
@@ -499,7 +540,7 @@ function DashboardPageInner() {
               {/* Compact stat strip */}
               <div className="flex gap-2">
                 {[
-                  { label: "Chats", value: chatCount },
+                  { label: "Conversations", value: chatCount },
                   { label: "Scriptures", value: scripturesReadCount },
                   { label: "Prayers", value: prayerCount },
                   { label: "Meditations", value: meditationCount },
@@ -650,6 +691,98 @@ function DashboardPageInner() {
           )}
         </section>
       </div>
+
+      {/* Travel log — saved from Converse → Go Temple */}
+      <section
+        id="travel-log"
+        className="rounded-[14px] p-5 mb-4"
+        style={{ backgroundColor: "#242424", border: "1px solid #323232" }}
+      >
+        <h2
+          className="font-display text-[1.15rem] mb-1"
+          style={{ color: "#F0EDE6", borderBottom: "1px solid #2C2C2C", paddingBottom: 10 }}
+        >
+          Travel log
+        </h2>
+        <p style={{ color: "#6E6A62", fontSize: "0.78rem", marginBottom: 14, lineHeight: 1.55 }}>
+          Buddhist centers you&apos;ve saved from{" "}
+          <Link href="/chat/go-temple" style={{ color: "#C8A96E", textDecoration: "underline" }}>
+            Converse → Go Temple
+          </Link>
+          . Open a row for the venue website or jump back to refine your search.
+        </p>
+
+        {isLoading || travelLog === null ? (
+          <SkeletonRows />
+        ) : travelLog.length === 0 ? (
+          <p style={{ color: "#6E6A62", fontSize: "0.82rem", lineHeight: 1.6 }}>
+            No temples saved yet. Ask Bodhi for centers near your trip under Go Temple, then tap{" "}
+            <strong style={{ color: "#A8A49C" }}>Save this temple</strong>.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {travelLog.map((entry) => (
+              <div
+                key={entry.id}
+                id={`travel-temple-${entry.id}`}
+                className="rounded-[10px] px-4 py-3 scroll-mt-24"
+                style={{
+                  backgroundColor: "#1C1C1C",
+                  border: "1px solid #313131",
+                }}
+              >
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                  <div className="min-w-0">
+                    <a
+                      href={entry.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-display text-[1rem] leading-snug hover:text-gold transition-colors break-words"
+                      style={{ color: "#E8D5A8" }}
+                    >
+                      {entry.name}
+                    </a>
+                    {entry.locationHint ? (
+                      <p style={{ color: "#8F8A81", fontSize: "0.78rem", marginTop: 4, marginBottom: 0 }}>
+                        {entry.locationHint}
+                      </p>
+                    ) : null}
+                    <p style={{ color: "#5A5650", fontSize: "0.72rem", marginTop: 6, marginBottom: 0 }}>
+                      Saved {formatDate(typeof entry.savedAt === "string" ? entry.savedAt : String(entry.savedAt))}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2 shrink-0">
+                    <a
+                      href={entry.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-[8px] px-3 py-1.5 text-[0.72rem] font-semibold"
+                      style={{
+                        backgroundColor: "rgba(200, 169, 110, 0.14)",
+                        border: "1px solid rgba(200, 169, 110, 0.4)",
+                        color: "#E8D5A8",
+                      }}
+                    >
+                      Temple website
+                    </a>
+                    <Link
+                      href="/chat/go-temple"
+                      className="rounded-[8px] px-3 py-1.5 text-[0.72rem] font-semibold"
+                      style={{
+                        backgroundColor: "#242424",
+                        border: "1px solid #3A3A3A",
+                        color: "#C9C3B9",
+                      }}
+                    >
+                      Find more centers
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Encouragement banner */}
       <div
